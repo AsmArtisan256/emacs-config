@@ -762,6 +762,7 @@
   :straight nil
   :ensure nil
   :after (org)
+  :bind ("C-c l" . org-store-link)
   :config
   (setq org-link-keep-stored-after-insertion t)
   )
@@ -1095,7 +1096,9 @@ file which do not already have one."
   (("C-c b b" . citar-insert-citation)
    ("C-c b o" . citar-open-files)
    ("C-c b n" . citar-open-notes)
-   ("C-c b c" . citar-open))
+   ("C-c b c" . citar-open)
+   ("C-c b a" . doi-add-bibtex-entry)
+   ("C-c b s" . biblio-lookup))
   :custom
   (org-cite-insert-processor 'citar)
   (org-cite-follow-processor 'citar)
@@ -1103,6 +1106,7 @@ file which do not already have one."
   (org-cite-export-processors '((latex biblatex) (t csl)))
 
   (citar-bibliography org-cite-global-bibliography)
+  (citar-library-paths (list (expand-file-name "Bibliography/PDFs" my-org-root-dir)))
 
   (citar-notes-paths my-citar-notes-paths)
   (citar-file-note-extensions '("org"))
@@ -1233,11 +1237,35 @@ file which do not already have one."
 
   (org-roam-capture-templates my-org-roam-capture-templates)
   (org-roam-node-display-template (concat "${type:16} ${title:*} " (propertize "${tags:45}" 'face 'org-tag)))
+  :preface
+  (defun my/org-roam-work-dailies-goto-today ()
+    "Open today's work daily note in `Brain/Work/Daily/'."
+    (interactive)
+    (let ((org-roam-dailies-directory "Work/Daily/")
+          (org-roam-dailies-capture-templates
+           '(("d" "default" entry
+              "* %?"
+              :target (file+head "%<%Y-%m-%d>.org"
+                                 "#+title: %<%Y-%m-%d> (Work)\n#+filetags: :daily:work:\n")))))
+      (org-roam-dailies-goto-today)))
+
+  (defun my/org-roam-work-dailies-capture-today ()
+    "Capture an entry into today's work daily note in `Brain/Work/Daily/'."
+    (interactive)
+    (let ((org-roam-dailies-directory "Work/Daily/")
+          (org-roam-dailies-capture-templates
+           '(("d" "default" entry
+              "* %?"
+              :target (file+head "%<%Y-%m-%d>.org"
+                                 "#+title: %<%Y-%m-%d> (Work)\n#+filetags: :daily:work:\n")))))
+      (org-roam-dailies-capture-today)))
   :bind (("C-c n l" . org-roam-buffer-toggle)
 	       ("C-c n f" . org-roam-node-find)
 	       ("C-c n i" . org-roam-node-insert)
 	       ("C-c n d" . org-roam-dailies-goto-today)
 	       ("C-c n j" . org-roam-dailies-capture-today)
+	       ("C-c n w" . my/org-roam-work-dailies-goto-today)
+	       ("C-c n W" . my/org-roam-work-dailies-capture-today)
 	       :map org-mode-map
 	       ("C-M-i"    . completion-at-point))
   :config

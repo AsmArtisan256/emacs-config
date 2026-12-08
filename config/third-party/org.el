@@ -1106,7 +1106,7 @@ file which do not already have one."
   (org-cite-export-processors '((latex biblatex) (t csl)))
 
   (citar-bibliography org-cite-global-bibliography)
-  (citar-library-paths (list (expand-file-name "Bibliography/PDFs" my-org-root-dir)))
+  (citar-library-paths (list (expand-file-name "Library" my-org-root-dir)))
 
   (citar-notes-paths my-citar-notes-paths)
   (citar-file-note-extensions '("org"))

@@ -1246,7 +1246,7 @@ file which do not already have one."
            '(("d" "default" entry
               "* %?"
               :target (file+head "%<%Y-%m-%d>.org"
-                                 "#+title: %<%Y-%m-%d> (Work)\n#+filetags: :daily:work:\n")))))
+                                 "#+title: %<%Y-%m-%d> (Work)\n#+filetags: :daily::work:\n")))))
       (org-roam-dailies-goto-today)))
 
   (defun my/org-roam-work-dailies-capture-today ()
@@ -1257,7 +1257,7 @@ file which do not already have one."
            '(("d" "default" entry
               "* %?"
               :target (file+head "%<%Y-%m-%d>.org"
-                                 "#+title: %<%Y-%m-%d> (Work)\n#+filetags: :daily:work:\n")))))
+                                 "#+title: %<%Y-%m-%d> (Work)\n#+filetags: :daily::work:\n")))))
       (org-roam-dailies-capture-today)))
   :bind (("C-c n l" . org-roam-buffer-toggle)
 	       ("C-c n f" . org-roam-node-find)

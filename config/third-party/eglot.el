@@ -83,7 +83,46 @@
 		             "--header-insertion=never"
 		             "--header-insertion-decorators"))
 
-  (add-to-list 'eglot-server-programs '((python-mode python-ts-mode) . ("ty" "server")))
+  (defun my/python-find-env ()
+    "Find local virtualenv or pyenv prefix for the current buffer."
+    (let ((venv-dir nil)
+          (dir (or (and (buffer-file-name) (file-name-directory (buffer-file-name)))
+                   default-directory)))
+      (when dir
+        (cl-some (lambda (name)
+                   (when-let* ((root (locate-dominating-file
+                                      dir
+                                      (lambda (d)
+                                        (file-exists-p (expand-file-name (concat name "/pyvenv.cfg") d))))))
+                     (setq venv-dir (directory-file-name (expand-file-name name root)))))
+                 '(".venv" "venv" ".env" "env")))
+      (or (and venv-dir (cons 'venv venv-dir))
+          (when (executable-find "pyenv")
+            (let ((prefix (string-trim (shell-command-to-string "pyenv prefix 2>/dev/null"))))
+              (when (and (not (string-empty-p prefix))
+                         (not (string= prefix "/usr"))
+                         (file-directory-p (expand-file-name "bin" prefix)))
+                (cons (if (file-exists-p (expand-file-name "pyvenv.cfg" prefix))
+                          'venv
+                        'pyenv)
+                      (directory-file-name prefix))))))))
+
+  (defun my/eglot-ty-contact (&optional _interactive _project)
+    "Return Eglot contact for `ty server' with active venv or pyenv in environment."
+    (let ((env-info (my/python-find-env)))
+      (pcase env-info
+        (`(venv . ,dir)
+         (list "env"
+               (concat "VIRTUAL_ENV=" dir)
+               (concat "PATH=" (expand-file-name "bin" dir) ":" (or (getenv "PATH") ""))
+               "ty" "server"))
+        (`(pyenv . ,dir)
+         (list "env"
+               (concat "PATH=" (expand-file-name "bin" dir) ":" (or (getenv "PATH") ""))
+               "ty" "server"))
+        (_ '("ty" "server")))))
+
+  (add-to-list 'eglot-server-programs '((python-mode python-ts-mode) . my/eglot-ty-contact))
 
   (defun my/do-then-quit (&rest args)
     "Execute function and quit window."

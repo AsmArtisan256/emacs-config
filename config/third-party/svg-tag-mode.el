@@ -59,6 +59,22 @@
   :after org
   :hook (org-mode . svg-tag-mode)
   :config
+  (defun my/svg-tag-multi (tag)
+    "Render single or colon-chained Org TAG (e.g. \":work:project:\") as rounded pills."
+    (let* ((parts (split-string tag ":" t))
+           (imgs (mapcar (lambda (part)
+                           (svg-tag-make part
+                                         :face '(:foreground "#a3afa5" :background "#394445")
+                                         :padding 0.8 :margin 0.8 :radius 4))
+                         parts)))
+      (if (= (length imgs) 1)
+          (car imgs)
+        (let ((acc (car imgs))
+              (ascent (plist-get (cdr (car imgs)) :ascent)))
+          (dolist (img (cdr imgs))
+            (setq acc (svg-lib--image (svg-lib-concat acc img) :ascent ascent)))
+          acc))))
+
   (setq svg-tag-tags
         `(
           ;; TODO States with true rounded corners (radius 4)
@@ -78,8 +94,7 @@
                                        (svg-tag-make tag :face '(:foreground "#89968c" :background "#4a5655" :weight bold) :padding 0.8 :margin 0.4 :radius 4))))
 
           ;; Strict colon-enclosed tags :tag: or :tag1:tag2:
-          ("\\(:[A-Za-z_@#%][A-Za-z0-9_@#%]*:\\)" . ((lambda (tag)
-                                                         (svg-tag-make tag :face '(:foreground "#a3afa5" :background "#394445") :beg 1 :end -1 :padding 0.8 :margin 0.8 :radius 4))))
+          ("\\(:[A-Za-z_@#%][A-Za-z0-9_@#%]*\\(?::[A-Za-z_@#%][A-Za-z0-9_@#%]*\\)*:\\)" . (my/svg-tag-multi))
 
           ;; Priority [#A], [#B], [#C]
           ("\\[#A\\]" . ((lambda (_tag) (svg-tag-make "A" :face '(:foreground "#f28a8f" :background "#663f48" :weight bold) :margin 0 :radius 3))))
